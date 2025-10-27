@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Редагування профілю</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        .edit-container {
+            max-width: 600px;
+            margin: 2rem auto;
+            padding: 2rem;
+            box-shadow: 0 0 15px rgba(0,0,0,0.1);
+            border-radius: 10px;
+        }
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+        .avatar-preview {
+            width: 150px;
+            height: 150px;
+            border-radius: 50%;
+            margin: 0 auto 1rem;
+            object-fit: cover;
+            border: 3px solid #007bff;
+        }
+        .error-message {
+            color: #dc3545;
+            font-size: 0.875rem;
+            margin-top: 0.25rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="container edit-container">
+        <h2 class="text-center mb-4">Редагування профілю</h2>
+        
+        <form id="profileForm" th:object="${userProfile}" method="POST" 
+              th:action="@{/profile/update}" enctype="multipart/form-data">
+            
+            <div class="text-center mb-4">
+                <img class="avatar-preview" id="avatarPreview"
+                     th:src="${userProfile.avatarUrl != null ? userProfile.avatarUrl : '/images/default-avatar.png'}"
+                     alt="Фото профілю">
+                <div class="mt-2">
+                    <input type="file" class="form-control" id="avatarInput" name="avatar" 
+                           accept="image/*" style="display: none;">
+                    <button type="button" class="btn btn-outline-primary btn-sm" 
+                            onclick="document.getElementById('avatarInput').click()">
+                        Змінити фото
+                    </button>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="firstName">Ім'я</label>
+                <input type="text" class="form-control" id="firstName" 
+                       th:field="*{firstName}" required>
+                <div class="error-message" th:if="${#fields.hasErrors('firstName')}" 
+                     th:errors="*{firstName}"></div>
+            </div>
+
+            <div class="form-group">
+                <label for="lastName">Прізвище</label>
+                <input type="text" class="form-control" id="lastName" 
+                       th:field="*{lastName}" required>
+                <div class="error-message" th:if="${#fields.hasErrors('lastName')}" 
+                     th:errors="*{lastName}"></div>
+            </div>
+
+            <div class="form-group">
+                <label for="email">Email</label>
+                <input type="email" class="form-control" id="email" 
+                       th:field="*{email}" required>
+                <div class="error-message" th:if="${#fields.hasErrors('email')}" 
+                     th:errors="*{email}"></div>
+            </div>
+
+            <div class="form-group">
+                <label for="phoneNumber">Номер телефону</label>
+                <input type="tel" class="form-control" id="phoneNumber" 
+                       th:field="*{phoneNumber}">
+                <div class="error-message" th:if="${#fields.hasErrors('phoneNumber')}" 
+                     th:errors="*{phoneNumber}"></div>
+            </div>
+
+            <div class="text-center mt-4">
+                <button type="submit" class="btn btn-primary">Зберегти зміни</button>
+                <a href="/profile" class="btn btn-outline-secondary ms-2">Скасувати</a>
+            </div>
+        </form>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Preview avatar image before upload
+        document.getElementById('avatarInput').addEventListener('change', function(e) {
+            if (e.target.files && e.target.files[0]) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    document.getElementById('avatarPreview').src = e.target.result;
+                };
+                reader.readAsDataURL(e.target.files[0]);
+            }
+        });
+    </script>
+</body>
+</html>

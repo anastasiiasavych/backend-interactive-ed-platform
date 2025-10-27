@@ -1,0 +1,302 @@
+<!-- lesson-create.html -->
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <title>Редактор уроку</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.7.2/font/bootstrap-icons.css">
+    <style>
+        .editor-sidebar {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 1.5rem;
+            height: 100%;
+        }
+        .editor-main {
+            background: #fff;
+            border-radius: 10px;
+            padding: 2rem 2.5rem;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.10);
+        }
+        .form-section-title {
+            font-size: 1.4rem;
+            font-weight: 600;
+            margin-bottom: 1.2rem;
+            color: #2c3e50;
+            display: flex;
+            align-items: center;
+        }
+        .form-section-title i {
+            margin-right: 0.7rem;
+            color: #007bff;
+        }
+        .lesson-toolbar {
+            margin-bottom: 1rem;
+        }
+    </style>
+</head>
+<body>
+<div class="container-fluid py-4">
+    <div class="row g-4">
+        <div class="col-lg-8">
+            <div class="editor-main">
+                <div class="form-section-title mb-3">
+                    <i class="bi bi-pencil-square"></i> Редактор уроку
+                </div>
+                <form th:action="@{/admin/lessons/create}" th:object="${lesson}" method="post">
+    <div class="mb-3">
+        <label class="form-label">Назва уроку</label>
+        <input type="text" class="form-control" th:field="*{title}" required />
+    </div>
+    <div id="content-blocks">
+        <div th:each="block, iterStat : *{content}">
+            <div class="card mb-3">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <span>Блок контенту [[${iterStat.index}+1]]</span>
+                    <button type="button" class="btn btn-danger btn-sm" onclick="removeContentBlock(this)"><i class="bi bi-trash"></i></button>
+                </div>
+                <div class="card-body">
+                    <div class="mb-2">
+                        <label>Тип блоку</label>
+                    </div>
+                    <div class="mb-2 content-input-quiz" style="display:none;">
+                        <label class="form-label mb-1">Конструктор тесту</label>
+                        <div class="row g-2 align-items-end mb-2">
+                            <div class="col-8">
+                                <input type="text" class="form-control form-control-sm" placeholder="Текст питання" id="quiz-question-input" />
+                            </div>
+                            <div class="col-2">
+                                <select class="form-select form-select-sm" id="quiz-type-select">
+                                    <option value="single">Одиночний вибір</option>
+                                    <option value="multiple">Множинний вибір</option>
+                                    <option value="open">Відкрита відповідь</option>
+                                </select>
+                            </div>
+                            <div class="col-2">
+                                <button type="button" class="btn btn-primary btn-sm w-100" onclick="addQuizQuestion(this)"><i class="bi bi-plus"></i></button>
+                            </div>
+                        </div>
+                        <div id="quiz-questions-list" class="mb-2"></div>
+                        <div class="mb-2">
+                            <label class="form-label">Прохідний бал</label>
+                            <input type="number" min="0" class="form-control form-control-sm w-auto" style="display:inline-block;" name="quizPassingScore" value="0"/>
+                        </div>
+                    </div>
+                    <script>
+                    function addQuizQuestion(btn) {
+                        const parent = btn.closest('.content-input-quiz');
+                        const questionText = parent.querySelector('#quiz-question-input').value.trim();
+                        const type = parent.querySelector('#quiz-type-select').value;
+                        if (!questionText) { alert('Введіть текст питання!'); return; }
+                        let answerBlock = '';
+                        if (type === 'single' || type === 'multiple') {
+                            answerBlock = `<div class='mb-2'>
+                                <input type='text' class='form-control form-control-sm mb-1' placeholder='Варіант 1'>
+                                <input type='text' class='form-control form-control-sm mb-1' placeholder='Варіант 2'>
+                                <button type='button' class='btn btn-secondary btn-sm' onclick='addAnswerOption(this)'>Додати варіант</button>
+                            </div>`;
+                        } else if (type === 'open') {
+                            answerBlock = `<input type='text' class='form-control form-control-sm mb-2' placeholder='Правильна відповідь'>`;
+                        }
+                        const qDiv = document.createElement('div');
+                        qDiv.className = 'card card-body mb-2';
+                        qDiv.innerHTML = `<div class='d-flex justify-content-between align-items-center mb-2'><b>${questionText}</b> <span class='badge bg-info text-dark'>${type}</span> <button type='button' class='btn btn-outline-danger btn-sm' onclick='this.closest(\".card\").remove()'><i class='bi bi-trash'></i></button></div>${answerBlock}`;
+                        parent.querySelector('#quiz-questions-list').appendChild(qDiv);
+                        parent.querySelector('#quiz-question-input').value = '';
+                    }
+                    function addAnswerOption(btn) {
+                        const parent = btn.parentElement;
+                        const input = document.createElement('input');
+                        input.type = 'text';
+                        input.className = 'form-control form-control-sm mb-1';
+                        input.placeholder = 'Варіант';
+                        parent.insertBefore(input, btn);
+                    }
+                    </script>
+                        <select class="form-select" th:field="*{content[__${iterStat.index}__].type}" onchange="onContentTypeChange(this)">
+                            <option value="TEXT">Текст</option>
+                            <option value="VIDEO">Відео</option>
+                            <option value="QUIZ">Тест</option>
+                            <option value="SIMULATION">Мимуляція</option>
+                        </select>
+                    </div>
+                    <div th:switch="${block.type}">
+                        <div th:case="'TEXT'">
+                            <label>Текст</label>
+                            <textarea class="form-control" th:field="*{content[__${iterStat.index}__].content}" rows="4"></textarea>
+                        </div>
+                        <div th:case="'VIDEO'">
+                            <label>Посилання на відео</label>
+                            <input type="text" class="form-control" th:field="*{content[__${iterStat.index}__].mediaUrl}" placeholder="https://www.youtube.com/watch?v=..." />
+                        </div>
+                        <div th:case="'QUIZ'">
+                            <label>Тест (структура — у майбутньому)</label>
+                            <input type="text" class="form-control" th:field="*{content[__${iterStat.index}__].content}" placeholder="Опис тесту або JSON" />
+                        </div>
+                        <div th:case="'SIMULATION'">
+                            <label>Мимуляція (структура — у майбутньому)</label>
+                            <input type="text" class="form-control" th:field="*{content[__${iterStat.index}__].content}" placeholder="Опис мимуляції або JSON" />
+                        </div>
+                        <div th:case="*">
+                            <span class="text-muted">Оберіть тип блоку</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <button type="button" class="btn btn-outline-primary mb-3" onclick="addContentBlock()"><i class="bi bi-plus-circle"></i> Додати блок контенту</button>
+    <button type="submit" class="btn btn-success">Зберегти урок</button>
+    <a th:href="@{/admin/courses/create}" class="btn btn-secondary ms-2">Скасувати</a>
+</form>
+<script>
+// Додавання нового блоку контенту
+function addContentBlock() {
+    const container = document.getElementById('content-blocks');
+    const blocks = container.querySelectorAll('.card');
+    const idx = blocks.length;
+    const template = `
+    <div class="card mb-3">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <span>Блок контенту ${idx+1}</span>
+            <button type="button" class="btn btn-danger btn-sm" onclick="removeContentBlock(this)"><i class="bi bi-trash"></i></button>
+        </div>
+        <div class="card-body">
+            <div class="mb-2">
+                <label>Тип блоку</label>
+                <select class="form-select" name="content[${idx}].type" onchange="onContentTypeChange(this)">
+                    <option value="TEXT">Текст</option>
+                    <option value="VIDEO">Відео</option>
+                    <option value="QUIZ">Тест</option>
+                    <option value="SIMULATION">Мимуляція</option>
+                </select>
+            </div>
+            <div class="content-fields">
+                <label>Текст</label>
+                <textarea class="form-control" name="content[${idx}].content" rows="4"></textarea>
+            </div>
+        </div>
+    </div>`;
+    container.insertAdjacentHTML('beforeend', template);
+}
+function removeContentBlock(btn) {
+    const card = btn.closest('.card');
+    card.parentNode.removeChild(card);
+    // Перенумерувати індекси (опціонально для advanced UX)
+}
+function onContentTypeChange(select) {
+    const cardBody = select.closest('.card-body');
+    const contentFields = cardBody.querySelector('.content-fields');
+    const idx = Array.from(document.getElementById('content-blocks').querySelectorAll('.card')).indexOf(select.closest('.card'));
+    let html = '';
+    switch(select.value) {
+        case 'TEXT':
+            html = `<label>Текст</label><textarea class="form-control" name="content[${idx}].content" rows="4"></textarea>`;
+            break;
+        case 'VIDEO':
+            html = `<label>Посилання на відео</label><input type="text" class="form-control" name="content[${idx}].mediaUrl" placeholder="https://www.youtube.com/watch?v=..." />`;
+            break;
+        case 'QUIZ':
+            html = `<label>Тест (структура — у майбутньому)</label><input type="text" class="form-control" name="content[${idx}].content" placeholder="Опис тесту або JSON" />`;
+            break;
+        case 'SIMULATION':
+            html = `<label>Мимуляція (структура — у майбутньому)</label><input type="text" class="form-control" name="content[${idx}].content" placeholder="Опис мимуляції або JSON" />`;
+            break;
+        default:
+            html = `<span class="text-muted">Оберіть тип блоку</span>`;
+    }
+    contentFields.innerHTML = html;
+}
+</script>
+            </div>
+        </div>
+        <div class="col-lg-4">
+            <div class="editor-sidebar">
+                <h5>Підказки та інструменти</h5>
+                <ul>
+                    <li>Використовуйте <b>різні типи контенту</b> для кращого навчального досвіду.</li>
+                    <li>Додавайте <b>відео</b> з YouTube для інтерактивності.</li>
+                    <li>Створюйте <b>тести</b> для перевірки знань.</li>
+                    <li>Використовуйте <b>мимуляції</b> для практичних сценаріїв.</li>
+                    <li>Редагуйте текст за допомогою панелі інструментів.</li>
+                </ul>
+                <hr>
+                <div class="mb-2">
+                    <a href="#" class="btn btn-outline-primary btn-sm w-100 mb-1" onclick="alert('Скоро: додати зображення!');return false;"><i class="bi bi-image"></i> Додати зображення</a>
+                    <a href="#" class="btn btn-outline-primary btn-sm w-100 mb-1" onclick="alert('Скоро: додати файл!');return false;"><i class="bi bi-paperclip"></i> Додати файл</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<script>
+    // Динамічне перемикання типу контенту
+    function showLessonContentInput(select) {
+        document.querySelector('.lesson-content-text').style.display = 'none';
+        document.querySelector('.lesson-content-video').style.display = 'none';
+        document.querySelector('.lesson-content-quiz').style.display = 'none';
+        document.querySelector('.lesson-content-simulation').style.display = 'none';
+        if (select.value === 'TEXT') {
+            document.querySelector('.lesson-content-text').style.display = '';
+        } else if (select.value === 'VIDEO') {
+            document.querySelector('.lesson-content-video').style.display = '';
+        } else if (select.value === 'QUIZ') {
+            document.querySelector('.lesson-content-quiz').style.display = '';
+        } else if (select.value === 'SIMULATION') {
+            document.querySelector('.lesson-content-simulation').style.display = '';
+        }
+    }
+    document.addEventListener('DOMContentLoaded', function() {
+        showLessonContentInput(document.getElementById('lesson-type-select'));
+        // Rich text editor sync
+        var rte = document.getElementById('rich-text-editor');
+        if (rte) {
+            rte.addEventListener('input', function() {
+                document.getElementById('hidden-description').value = rte.innerHTML;
+            });
+        }
+        // Video preview
+        var videoUrlInput = document.getElementById('video-url-input');
+        if (videoUrlInput) {
+            videoUrlInput.addEventListener('input', function() {
+                var url = videoUrlInput.value;
+                var preview = document.getElementById('video-preview');
+                var youtubeId = (url.match(/(?:youtube.com.*(?:\?|&)v=|youtu.be\/)([a-zA-Z0-9_-]{11})/)||[])[1];
+                if (youtubeId) {
+                    preview.innerHTML = '<iframe width="100%" height="315" src="https://www.youtube.com/embed/' + youtubeId + '" frameborder="0" allowfullscreen></iframe>';
+                    preview.style.display = '';
+                } else {
+                    preview.innerHTML = '';
+                    preview.style.display = 'none';
+                }
+            });
+        }
+        // Quiz constructor (placeholder)
+        var quizTypeSelect = document.getElementById('quiz-type-select');
+        if (quizTypeSelect) {
+            quizTypeSelect.addEventListener('change', function() {
+                var quizDiv = document.getElementById('quiz-constructor');
+                quizDiv.innerHTML = '<div class="alert alert-info">Конструктор для типу: <b>' + quizTypeSelect.options[quizTypeSelect.selectedIndex].text + '</b> (скоро)</div>';
+            });
+            quizTypeSelect.dispatchEvent(new Event('change'));
+        }
+        // Simulation constructor (placeholder)
+        var simTypeSelect = document.getElementById('simulation-type-select');
+        if (simTypeSelect) {
+            simTypeSelect.addEventListener('change', function() {
+                var simDiv = document.getElementById('simulation-constructor');
+                simDiv.innerHTML = '<div class="alert alert-info">Конструктор для типу: <b>' + simTypeSelect.options[simTypeSelect.selectedIndex].text + '</b> (скоро)</div>';
+            });
+            simTypeSelect.dispatchEvent(new Event('change'));
+        }
+    });
+    // Insert link in rich text
+    function insertLink() {
+        var url = prompt('Введіть URL посилання:');
+        if (url) document.execCommand('createLink', false, url);
+    }
+</script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

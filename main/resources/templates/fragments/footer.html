@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+    <footer th:fragment="footer" class="footer mt-auto py-3 bg-light">
+        <div class="container">
+            <div class="row">
+                <div class="col-md-4">
+                    <h5>About Us</h5>
+                    <p>Your Safety 24 - Your trusted platform for safety and security training.</p>
+                </div>
+                <div class="col-md-4">
+                    <h5>Quick Links</h5>
+                    <ul class="list-unstyled">
+                        <li><a th:href="@{/courses}" class="text-decoration-none text-dark">Courses</a></li>
+                        <li><a th:href="@{/profile}" class="text-decoration-none text-dark">Profile</a></li>
+                        <li><a th:href="@{/about}" class="text-decoration-none text-dark">About</a></li>
+                    </ul>
+                </div>
+                <div class="col-md-4">
+                    <h5>Contact</h5>
+                    <ul class="list-unstyled">
+                        <li>Email: support@yoursafety24.com</li>
+                        <li>Phone: +1 (555) 123-4567</li>
+                    </ul>
+                </div>
+            </div>
+            <hr>
+            <div class="text-center">
+                <p>&copy; 2025 Your Safety 24. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+</body>
+</html>

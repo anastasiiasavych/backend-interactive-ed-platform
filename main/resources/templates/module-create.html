@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Створити модуль</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+</head>
+<body>
+    <th:block th:replace="fragments/header :: header"></th:block>
+
+    <div class="container mt-5">
+        <h2>Створення модуля для курсу №<span th:text="${courseId}"></span></h2>
+        <form th:action="@{'/courses/' + ${courseId} + '/modules'}" th:object="${module}" method="post">
+            <div class="mb-3">
+                <label for="title" class="form-label">Назва модуля</label>
+                <input type="text" class="form-control" id="title" th:field="*{title}" required>
+            </div>
+            <div class="mb-3">
+                <label for="description" class="form-label">Опис</label>
+                <textarea class="form-control" id="description" th:field="*{description}" required></textarea>
+            </div>
+            <div class="mb-3">
+                <label for="thumbnailUrl" class="form-label">URL зображення</label>
+                <input type="text" class="form-control" id="thumbnailUrl" th:field="*{thumbnailUrl}">
+            </div>
+            <div class="mb-3">
+                <label for="orderNumber" class="form-label">Порядковий номер</label>
+                <input type="number" class="form-control" id="orderNumber" th:field="*{orderNumber}" min="1" required>
+            </div>
+            <div class="mb-3 form-check">
+                <input type="checkbox" class="form-check-input" id="isPublished" th:field="*{isPublished}">
+                <label class="form-check-label" for="isPublished">Опублікувати модуль</label>
+            </div>
+            <button type="submit" class="btn btn-primary">Створити модуль</button>
+            <a th:href="@{'/courses/' + ${courseId}}" class="btn btn-secondary ms-2">Назад до курсу</a>
+        </form>
+    </div>
+
+    <div th:insert="~{fragments/footer :: footer}"></div>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

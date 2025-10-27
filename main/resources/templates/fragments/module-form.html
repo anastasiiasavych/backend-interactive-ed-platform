@@ -1,0 +1,47 @@
+<!-- fragments/module-form.html -->
+<div th:fragment="moduleForm(module, moduleIndex)">
+    <div class="card shadow-sm mb-4">
+        <div class="card-header bg-primary text-white d-flex align-items-center">
+            <i class="bi bi-layers me-2"></i>
+            <span>Модуль [[${moduleIndex + 1}]]</span>
+            <button type="button" class="btn btn-danger btn-sm ms-auto" th:onclick="|removeModule(${moduleIndex})|">
+                <i class="bi bi-x-circle"></i> Видалити
+            </button>
+        </div>
+        <div class="card-body">
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <label class="form-label fw-semibold" th:for="'modules[' + ${moduleIndex} + '].title'">Назва модуля</label>
+                    <input type="text" class="form-control" th:id="'modules[' + ${moduleIndex} + '].title'" th:name="'modules[' + ${moduleIndex} + '].title'" th:value="${module.title}" required />
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label fw-semibold" th:for="'modules[' + ${moduleIndex} + '].orderNumber'">Порядковий номер</label>
+                    <input type="number" class="form-control" th:id="'modules[' + ${moduleIndex} + '].orderNumber'" th:name="'modules[' + ${moduleIndex} + '].orderNumber'" th:value="${module.orderNumber}" min="1" required />
+                </div>
+                <div class="col-md-12">
+                    <label class="form-label" th:for="'modules[' + ${moduleIndex} + '].description'">Опис</label>
+                    <textarea class="form-control" th:id="'modules[' + ${moduleIndex} + '].description'" th:name="'modules[' + ${moduleIndex} + '].description'" th:text="${module.description}" required></textarea>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label" th:for="'modules[' + ${moduleIndex} + '].thumbnailUrl'">URL зображення</label>
+                    <input type="text" class="form-control" th:id="'modules[' + ${moduleIndex} + '].thumbnailUrl'" th:name="'modules[' + ${moduleIndex} + '].thumbnailUrl'" th:value="${module.thumbnailUrl}" />
+                </div>
+                <div class="col-md-6 d-flex align-items-center">
+                    <input type="checkbox" class="form-check-input me-2" style="margin-top:0;" th:id="'modules[' + ${moduleIndex} + '].isPublished'" th:name="'modules[' + ${moduleIndex} + '].isPublished'" th:checked="${module.isPublished}" />
+                    <label class="form-check-label" th:for="'modules[' + ${moduleIndex} + '].isPublished'">Опублікувати модуль</label>
+                </div>
+            </div>
+            <!-- Lessons Section -->
+            <div class="mt-4">
+                <div class="d-flex align-items-center mb-2">
+                    <i class="bi bi-journal-text me-2 text-secondary"></i>
+                    <span class="fw-semibold">Уроки модуля</span>
+                </div>
+                <a href="/admin/lessons/create" target="_blank" class="btn btn-outline-success btn-sm mt-2">
+                    <i class="bi bi-plus-circle"></i> Створити урок у новому вікні
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+

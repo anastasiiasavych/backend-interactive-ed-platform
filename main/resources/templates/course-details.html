@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title th:fragment="title">Деталі курсу - Your Safety</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+</head>
+<body>
+    <th:block th:replace="fragments/header :: header"></th:block>
+        <div class="container py-5" style="background-color: #f8fafc; border-radius: 18px; min-height: 90vh;">
+        <a href="/courses" class="btn btn-secondary mb-4"><i class="bi bi-arrow-left"></i> До списку курсів</a>
+        <div class="row g-4 align-items-start">
+            <div class="col-lg-8 mb-4">
+                <div class="card mb-4 shadow rounded-4 border-0">
+                    <div class="card-body">
+                        <div class="d-flex align-items-center gap-3 mb-4">
+                            <img th:src="${course.thumbnailUrl}" class="rounded shadow-sm border border-2" style="width: 90px; height: 90px; object-fit: cover;" alt="thumbnail" th:if="${course.thumbnailUrl}">
+                            <div>
+                                <h1 class="card-title mb-2 fw-bold fs-2" th:text="${course.title}">Назва курсу</h1>
+                                <span class="badge bg-primary me-2 px-3 py-2 fs-6" th:text="${course.difficulty}">Рівень складності</span>
+                                <span class="badge bg-success px-3 py-2 fs-6" th:if="${course.isEnrolled}" title="Ви записані на курс"><i class="bi bi-person-check"></i> Записано</span>
+                            </div>
+                        </div>
+                        <p class="mb-4 fs-5"><strong>Опис:</strong> <span th:text="${course.description}">Опис курсу</span></p>
+                        <ul class="list-inline text-muted mb-4 fs-6">
+                            <li class="list-inline-item"><i class="bi bi-clock-history"></i> <span th:text="${course.totalDurationHours}">0</span> годин</li>
+                            <li class="list-inline-item"><i class="bi bi-layers"></i> <span th:text="${course.totalModules}">0</span> модулів</li>
+                            <li class="list-inline-item"><i class="bi bi-star-half"></i> <span th:text="${course.averageRating}">0.0</span> рейтинг</li>
+                        </ul>
+                        
+                        <div th:if="${course.safetyMemos}" class="mb-4 p-3 bg-light rounded-4 border border-1 border-primary-subtle shadow-sm">
+                            <h4 class="mb-3 text-primary-emphasis"><i class="bi bi-shield-lock-fill me-2"></i>Safety Memos</h4>
+                            <ul class="list-group mb-2">
+                                <li class="list-group-item d-flex align-items-center shadow-sm rounded-3 mb-2 border-0" th:each="memo : ${course.safetyMemos}"
+                                    th:classappend="${course.userProgress.completedModules >= memo.requiredModuleOrder} ? 'bg-light' : 'bg-white-50 disabled text-muted'" style="transition: box-shadow 0.2s;">
+                                    <span th:if="${course.userProgress.completedModules >= memo.requiredModuleOrder}">
+                                        <a th:href="@{/memos/{id}(id=${memo.id})}" th:text="${memo.title}" class="text-decoration-none fw-semibold text-dark memo-link" style="transition: color 0.2s;">
+                                            Memo Title
+                                        </a>
+                                    </span>
+                                    <span th:if="${course.userProgress.completedModules < memo.requiredModuleOrder}">
+                                        <i class="bi bi-lock-fill me-2"></i>
+                                        <span th:text="${memo.title}"></span>
+                                    </span>
+                                    <span th:if="${course.userProgress.completedModules >= memo.requiredModuleOrder}">
+                                        <a th:href="@{/memos/{id}(id=${memo.id})}" th:text="${memo.title}"></a>
+                                    </span>
+                                    <span th:if="${course.userProgress.completedModules < memo.requiredModuleOrder}">
+                                        <i class="bi bi-lock-fill me-1"></i>
+                                        <span th:text="${memo.title}"></span>
+                                    </span>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+                <div th:if="${course.modules}" class="card shadow rounded-4 border-0 mb-4">
+    <div class="card-body p-4">
+    
+                    <div class="card-body">
+                        <h3 class="mb-4 text-primary-emphasis"><i class="bi bi-list-task me-2"></i>Програма курсу</h3>
+                        <div class="accordion border rounded-4 border-primary-subtle shadow-sm" id="modulesAccordion">
+                            <div class="accordion-item rounded-3 mb-2 overflow-hidden shadow-sm" th:each="module, stat : ${course.modules}">
+                                <h2 class="accordion-header" th:attr="id='heading' + ${stat.index}">
+                                    <button class="accordion-button collapsed bg-light fw-semibold" type="button" data-bs-toggle="collapse" aria-expanded="false"
+                                            th:attr="data-bs-target='#collapse' + ${stat.index}, aria-controls='collapse' + ${stat.index}" style="transition: background 0.2s;">
+                                        <span th:text="${module.orderInCourse} + '. ' + ${module.title}">Module Title</span>
+                                    </button>
+                                </h2>
+                                <div class="accordion-collapse collapse" data-bs-parent="#modulesAccordion"
+                                     th:attr="id='collapse' + ${stat.index}, aria-labelledby='heading' + ${stat.index}">
+                                    <div class="accordion-body">
+                                        <p th:text="${module.description}">Module description</p>
+                                        <p><i class="bi bi-journal-text"></i> Уроків: <span th:text="${module.totalLessons}">0</span>, <i class="bi bi-clock"></i> Тривалість: <span th:text="${module.durationMinutes}">0</span> хв</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+            <div class="col-lg-4">
+                <div class="card shadow-sm mb-4 border-2 border-primary-subtle bg-white rounded-4">
+                    <div class="card-body">
+                        <h5 class="fw-bold text-primary-emphasis mb-2">Ваш прогрес</h5>
+<!-- Якщо користувач не зареєстрований на курс, показати "Прогрес відсутній" -->
+<div th:if="${course.isEnrolled == null or !course.isEnrolled}">
+    <span class="badge bg-secondary px-3 py-2 fs-6">Прогрес відсутній</span>
+</div>
+<!-- Якщо користувач зареєстрований, показати статус прогресу -->
+<div th:if="${course.isEnrolled != null and course.isEnrolled}">
+    <div th:if="${course.userProgress != null}">
+        <div class="progress mb-3" style="height: 1.5rem;">
+            <div class="progress-bar bg-success fw-bold" role="progressbar" th:style="'width: ' + ${course.userProgress.progressPercentage} + '%'" th:text="${course.userProgress.progressPercentage} + '%'">0%</div>
+        </div>
+        <ul class="list-unstyled small mb-0">
+            <li><i class="bi bi-layers"></i> Модулів завершено: <span th:text="${course.userProgress.completedModules}">0</span> з <span th:text="${course.userProgress.totalModules}">0</span></li>
+            <li><i class="bi bi-journal-text"></i> Уроків завершено: <span th:text="${course.userProgress.completedLessons}">0</span> з <span th:text="${course.userProgress.totalLessons}">0</span></li>
+        </ul>
+    </div>
+    <div th:if="${course.userProgress == null}">
+        <span class="badge bg-warning text-dark px-3 py-2 fs-6">Не розпочато</span>
+    </div>
+</div>
+                    </div>
+                </div>
+                <!-- Кнопка реєстрації тепер під блоком прогресу -->
+                <div th:if="${course.isEnrolled == null or !course.isEnrolled}" class="mt-3 d-flex justify-content-center">
+                    <form th:action="@{/courses/{id}/enroll(id=${course.id})}" method="post">
+                        <button type="submit" class="btn btn-primary">Зареєструватись на курс</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div th:insert="~{fragments/footer :: footer}"></div>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

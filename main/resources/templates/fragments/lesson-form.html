@@ -1,0 +1,117 @@
+<!-- fragments/lesson-form.html -->
+<div th:fragment="lessonForm(lesson, lessonIndex, moduleIndex)">
+    <div class="border rounded p-2 mb-2 bg-white">
+        <div class="mb-2 d-flex align-items-center">
+            <label class="form-label me-2 mb-0" th:for="'modules[' + ${moduleIndex} + '].contentItems[' + ${lessonIndex} + '].type'">Тип контенту:</label>
+            <select class="form-select form-select-sm w-auto" th:id="'modules[' + ${moduleIndex} + '].contentItems[' + ${lessonIndex} + '].type'" th:name="'modules[' + ${moduleIndex} + '].contentItems[' + ${lessonIndex} + '].type'" onchange="showContentInput(this, [[${moduleIndex}]], [[${lessonIndex}]])">
+                <option value="TEXT" selected>Текст</option>
+                <option value="VIDEO">Відео</option>
+                <option value="QUIZ">Тест</option>
+                <option value="SIMULATION">Мимуляція</option>
+            </select>
+        </div>
+        <div class="mb-2">
+            <label class="form-label" th:for="'modules[' + ${moduleIndex} + '].contentItems[' + ${lessonIndex} + '].title'">Назва уроку</label>
+            <input type="text" class="form-control" th:id="'modules[' + ${moduleIndex} + '].contentItems[' + ${lessonIndex} + '].title'" th:name="'modules[' + ${moduleIndex} + '].contentItems[' + ${lessonIndex} + '].title'" th:value="${lesson.title}" required />
+        </div>
+        <div class="mb-2 content-input-text">
+            <label class="form-label" th:for="'modules[' + ${moduleIndex} + '].contentItems[' + ${lessonIndex} + '].description'">Текст уроку</label>
+            <textarea class="form-control" th:id="'modules[' + ${moduleIndex} + '].contentItems[' + ${lessonIndex} + '].description'" th:name="'modules[' + ${moduleIndex} + '].contentItems[' + ${lessonIndex} + '].description'" th:text="${lesson.description}" required></textarea>
+        </div>
+        <div class="mb-2 content-input-video" style="display:none;">
+            <label class="form-label" th:for="'modules[' + ${moduleIndex} + '].contentItems[' + ${lessonIndex} + '].videoUrl'">Посилання на відео</label>
+            <input type="text" class="form-control" th:id="'modules[' + ${moduleIndex} + '].contentItems[' + ${lessonIndex} + '].videoUrl'" th:name="'modules[' + ${moduleIndex} + '].contentItems[' + ${lessonIndex} + '].videoUrl'"/>
+        </div>
+        <div class="mb-2 content-input-quiz" style="display:none;">
+            <label class="form-label mb-1">Конструктор тесту</label>
+            <div class="row g-2 align-items-end mb-2">
+                <div class="col-8">
+                    <input type="text" class="form-control form-control-sm" placeholder="Текст питання" id="quiz-question-input" />
+                </div>
+                <div class="col-2">
+                    <select class="form-select form-select-sm" id="quiz-type-select">
+                        <option value="single">Одиночний вибір</option>
+                        <option value="multiple">Множинний вибір</option>
+                        <option value="open">Відкрита відповідь</option>
+                    </select>
+                </div>
+                <div class="col-2">
+                    <button type="button" class="btn btn-primary btn-sm w-100" onclick="addQuizQuestion(this)"><i class="bi bi-plus"></i></button>
+                </div>
+            </div>
+            <div id="quiz-questions-list" class="mb-2"></div>
+            <div class="mb-2">
+                <label class="form-label">Прохідний бал</label>
+                <input type="number" min="0" class="form-control form-control-sm w-auto" style="display:inline-block;" name="quizPassingScore" value="0"/>
+            </div>
+        </div>
+        <script>
+        function addQuizQuestion(btn) {
+            const parent = btn.closest('.content-input-quiz');
+            const questionText = parent.querySelector('#quiz-question-input').value.trim();
+            const type = parent.querySelector('#quiz-type-select').value;
+            if (!questionText) { alert('Введіть текст питання!'); return; }
+            let answerBlock = '';
+            if (type === 'single' || type === 'multiple') {
+                answerBlock = `<div class='mb-2'>
+                    <input type='text' class='form-control form-control-sm mb-1' placeholder='Варіант 1'>
+                    <input type='text' class='form-control form-control-sm mb-1' placeholder='Варіант 2'>
+                    <button type='button' class='btn btn-secondary btn-sm' onclick='addAnswerOption(this)'>Додати варіант</button>
+                </div>`;
+            } else if (type === 'open') {
+                answerBlock = `<input type='text' class='form-control form-control-sm mb-2' placeholder='Правильна відповідь'>`;
+            }
+            const qDiv = document.createElement('div');
+            qDiv.className = 'card card-body mb-2';
+            qDiv.innerHTML = `<div class='d-flex justify-content-between align-items-center mb-2'><b>${questionText}</b> <span class='badge bg-info text-dark'>${type}</span> <button type='button' class='btn btn-outline-danger btn-sm' onclick='this.closest(".card").remove()'><i class='bi bi-trash'></i></button></div>${answerBlock}`;
+            parent.querySelector('#quiz-questions-list').appendChild(qDiv);
+            parent.querySelector('#quiz-question-input').value = '';
+        }
+        function addAnswerOption(btn) {
+            const parent = btn.parentElement;
+            const input = document.createElement('input');
+            input.type = 'text';
+            input.className = 'form-control form-control-sm mb-1';
+            input.placeholder = 'Варіант';
+            parent.insertBefore(input, btn);
+        }
+        </script>
+        <div class="mb-2 content-input-simulation" style="display:none;">
+            <label class="form-label mb-1">Оберіть тип мимуляції</label>
+            <select class="form-select form-select-sm mb-2 simulation-type-select">
+                <option value="scenario">Сценарій</option>
+                <option value="dialog">Діалог</option>
+                <option value="video-sim">Відео-симуляція</option>
+            </select>
+            <div class="form-text">Тут буде конструктор обраного типу мимуляції</div>
+        </div>
+        <button type="button" class="btn btn-danger btn-sm" th:onclick="|removeLesson(${moduleIndex}, ${lessonIndex})|">Видалити урок</button>
+    </div>
+    <script th:inline="javascript">
+        function showContentInput(select, moduleIndex, lessonIndex) {
+            var parent = select.closest('.border.rounded');
+            if (!parent) return;
+            // Hide all
+            parent.querySelector('.content-input-text').style.display = 'none';
+            parent.querySelector('.content-input-video').style.display = 'none';
+            parent.querySelector('.content-input-quiz').style.display = 'none';
+            parent.querySelector('.content-input-simulation').style.display = 'none';
+            // Show only relevant
+            if (select.value === 'TEXT') {
+                parent.querySelector('.content-input-text').style.display = '';
+            } else if (select.value === 'VIDEO') {
+                parent.querySelector('.content-input-video').style.display = '';
+            } else if (select.value === 'QUIZ') {
+                parent.querySelector('.content-input-quiz').style.display = '';
+            } else if (select.value === 'SIMULATION') {
+                parent.querySelector('.content-input-simulation').style.display = '';
+            }
+        }
+        // Init on page load for all selects
+        document.addEventListener('DOMContentLoaded', function() {
+            document.querySelectorAll('select[onchange^="showContentInput"]').forEach(function(select) {
+                showContentInput(select);
+            });
+        });
+    </script>
+</div>
